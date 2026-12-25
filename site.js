@@ -1,9 +1,9 @@
 // EDIT YOUR SOCIAL LINKS HERE. Paste each full link between the quotes.
 const SOCIAL = {
-  "WhatsApp": "",
+  "WhatsApp": "https://chat.whatsapp.com/DHDR0DdL4BdFGbd7GgyUaF/",
   "Instagram": "",
-  "Facebook": "",
-  "TikTok": "",
+  "Facebook": "https://facebook.com/share/1QRbWhjdpk/",
+  "TikTok": "https://tiktok.com/santamariasociety/",
   "YouTube": ""
 };
 
