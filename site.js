@@ -3,7 +3,7 @@ const SOCIAL = {
   "WhatsApp": "https://chat.whatsapp.com/DHDR0DdL4BdFGbd7GgyUaF/",
   "Instagram": "",
   "Facebook": "https://facebook.com/share/1QRbWhjdpk/",
-  "TikTok": "https://tiktok.com/santamariasociety/",
+  "TikTok": "https://tiktok.com/@santamariasociety/",
   "YouTube": ""
 };
 
