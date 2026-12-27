@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testimonies · Santa Maria Society</title>
+<meta name="description" content="Read and share testimonies of answered prayer with the Santa Maria Society.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"></head><body>
+<header><div class="wrap bar"><a class="brand" href="index.html"><span aria-hidden="true">✠</span> Santa Maria Society</a>
+<button class="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav"><a href="index.html">Home</a><a href="about.html">About</a><a href="rosary.html">Rosary</a><a href="novenas.html">Novenas</a><a href="connect.html">Connect</a><a href="join.html" class=join>Join Us</a></nav></div></header>
+<main><section class="title"><div class="wrap"><h1>Testimonies</h1><p>Share what God has done for you</p></div></section>
+<section class="tint"><div class="wrap narrow"><p class="lead center">"The Almighty has done great things for me." Luke 1:49</p><div id="list"></div></div></section>
+<section><div class="wrap narrow">
+<h2 class="center">Share your testimony</h2>
+<form name="testimony" method="POST" data-netlify="true" netlify-honeypot="website" id="testimony">
+<input type="hidden" name="form-name" value="testimony"><p hidden><label>Leave empty <input name="website"></label></p>
+<label for="n">Your name (optional)</label><input id="n" name="name" autocomplete="name">
+<label for="p">WhatsApp number (optional, never published)</label><input id="p" name="whatsapp" type="tel" autocomplete="tel" placeholder="+234 …">
+<label for="m">Your testimony</label><textarea id="m" name="testimony" rows="7" maxlength="2000" required></textarea>
+<label for="s">If we publish it</label><select id="s" name="name_sharing" required><option value="">Choose one</option><option>Show my first name</option><option>Keep me anonymous</option></select>
+<label class="check"><input type="checkbox" name="consent" required> I agree that the Society may review my testimony and publish it on this website and in its groups.</label>
+<button class="btn" type="submit">Send my testimony</button><p id="status" role="status"></p></form>
+<div id="done" class="center" hidden><h2>Thank you for sharing</h2><p>We have received your testimony. We will read it before it is published.</p></div>
+</div></section></main>
+<footer><div class="wrap"><p class="motto">Ad Jesum per Mariam</p><p>To Jesus through Mary</p><p class="links"><a href="join.html">Join the 365</a> · <a href="connect.html">Follow us</a></p></div></footer>
+<script>
+// ADD APPROVED TESTIMONIES HERE, newest first. Example of one line:
+// { name: "First name or Anonymous", text: "Their testimony." },
+const TESTIMONIES = [
+];
+</script>
+<script src="site.js"></script>
+<script>
+const list = document.getElementById("list");
+if (!TESTIMONIES.length) {
+  const p = document.createElement("p"); p.className = "center";
+  p.textContent = "Testimonies will appear here. Yours could be the first.";
+  list.appendChild(p);
+}
+TESTIMONIES.forEach(t => {
+  const q = document.createElement("blockquote"), p = document.createElement("p"), n = document.createElement("p");
+  p.textContent = t.text; n.textContent = "— " + t.name; n.className = "note";
+  q.style.marginTop = "1.2rem"; n.style.marginTop = "0"; q.append(p, n); list.appendChild(q);
+});
+const f = document.getElementById("testimony");
+f.addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const status = document.getElementById("status"), button = f.querySelector("button");
+  button.disabled = true; status.textContent = "Sending…";
+  try {
+    const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(f)).toString() });
+    if (!res.ok) throw new Error();
+    f.hidden = true; document.getElementById("done").hidden = false;
+  } catch {
+    button.disabled = false; status.textContent = "Your testimony was not sent. Please check your connection and try again.";
+  }
+});
+</script></body></html>
