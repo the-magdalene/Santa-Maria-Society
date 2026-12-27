@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prayer requests · Santa Maria Society</title>
+<meta name="description" content="Send your prayer intention to the Santa Maria Society and we will pray for you.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"></head><body>
+<header><div class="wrap bar"><a class="brand" href="index.html"><span aria-hidden="true">✠</span> Santa Maria Society</a>
+<button class="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav"><a href="index.html">Home</a><a href="about.html">About</a><a href="rosary.html">Rosary</a><a href="novenas.html">Novenas</a><a href="connect.html">Connect</a><a href="join.html" class=join>Join Us</a></nav></div></header>
+<main><section class="title"><div class="wrap"><h1>Prayer requests</h1><p>Tell us your intention and we will pray with you</p></div></section>
+<section><div class="wrap narrow">
+<p class="lead center">"Ask, and it will be given you." Matthew 7:7</p>
+<form name="prayer-request" method="POST" data-netlify="true" netlify-honeypot="website" id="prayer">
+<input type="hidden" name="form-name" value="prayer-request"><p hidden><label>Leave empty <input name="website"></label></p>
+<label for="n">Your name (optional)</label><input id="n" name="name" autocomplete="name">
+<label for="p">WhatsApp number (optional)</label><input id="p" name="whatsapp" type="tel" autocomplete="tel" placeholder="+234 …">
+<label for="m">Your prayer intention</label><textarea id="m" name="intention" rows="6" maxlength="1000" required></textarea>
+<label for="s">When we pray for you</label><select id="s" name="name_sharing" required><option value="">Choose one</option><option>You may say my first name</option><option>Please keep my name private</option></select>
+<label class="check"><input type="checkbox" name="consent" required> I agree that my request may be shared with the Society's prayer coordinators and read during prayer.</label>
+<button class="btn" type="submit">Send my request</button><p id="status" role="status"></p></form>
+<div id="done" class="center" hidden><h2>We have received your intention</h2><p>We will be praying with you. God bless you.</p><p class="actions"><a class="btn" href="prayer-request.html">Send another</a></p></div>
+</div></section></main>
+<footer><div class="wrap"><p class="motto">Ad Jesum per Mariam</p><p>To Jesus through Mary</p><p class="links"><a href="join.html">Join the 365</a> · <a href="connect.html">Follow us</a></p></div></footer>
+<script src="site.js"></script><script>
+const f = document.getElementById("prayer");
+f.addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const status = document.getElementById("status"), button = f.querySelector("button");
+  button.disabled = true; status.textContent = "Sending…";
+  try {
+    const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(f)).toString() });
+    if (!res.ok) throw new Error();
+    f.hidden = true; document.getElementById("done").hidden = false; scrollTo(0, 0);
+  } catch {
+    button.disabled = false; status.textContent = "Your request was not sent. Please check your connection and try again.";
+  }
+});
+</script>
+</body></html>
