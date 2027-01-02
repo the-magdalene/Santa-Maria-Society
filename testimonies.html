@@ -12,15 +12,15 @@
 <h2 class="center">Share your testimony</h2>
 <form name="testimony" method="POST" data-netlify="true" netlify-honeypot="website" enctype="multipart/form-data" id="testimony">
 <input type="hidden" name="form-name" value="testimony"><p hidden><label>Leave empty <input name="website"></label></p>
-<label for="n">Your name</label><input id="n" name="name" autocomplete="name">
-<label for="p">WhatsApp number (optional, won't be published)</label><input id="p" name="whatsapp" type="tel" autocomplete="tel" placeholder="+234 …">
+<label for="n">Your name (optional)</label><input id="n" name="name" autocomplete="name">
+<label for="p">WhatsApp number (optional, never published)</label><input id="p" name="whatsapp" type="tel" autocomplete="tel" placeholder="+234 …">
 <p class="lead center">Type it, say it, or both.</p>
 <label for="m">Write your testimony</label><textarea id="m" name="testimony" rows="6" maxlength="2000"></textarea>
 <div id="recorder" hidden><p><b>Record a voice note</b> (up to 3 minutes)</p>
-<p class="actions"><button type="button" class="btn ghost" id="rec">Start recording</button><button type="button" class="btn ghost" id="discard" hidden>Delete recording</button></p>
+<p class="actions"><button type="button" class="btn ghost" id="rec">🎙 Start recording</button><button type="button" class="btn ghost" id="discard" hidden>Delete recording</button></p>
 <p id="recstatus" role="status"></p><audio id="preview" controls hidden style="width:100%"></audio></div>
 <label for="v">Or attach a voice note from your phone (under 7 MB)</label><input id="v" name="voice" type="file" accept="audio/*,.ogg,.opus">
-<label for="s">If we publish it</label><select id="s" name="name_sharing" required><option value="">Choose one</option><option>Show my name</option><option>Keep me anonymous</option></select>
+<label for="s">If we publish it</label><select id="s" name="name_sharing" required><option value="">Choose one</option><option>Show my first name</option><option>Keep me anonymous</option></select>
 <label class="check"><input type="checkbox" name="consent" required> I agree that the Society may review my testimony and publish my words or voice on this website and in its groups. I know that a voice can be recognised.</label>
 <button class="btn" type="submit">Send my testimony</button><p id="status" role="status"></p></form>
 <div id="done" class="center" hidden><h2>Thank you for sharing</h2><p>We have received your testimony. We will read it before it is published.</p></div>
@@ -32,6 +32,7 @@
 // For a voice note, upload the audio file to GitHub, then add:
 // { name: "Anonymous", audio: "testimony-1.mp4" },
 const TESTIMONIES = [
+  { name: "Shedrack", audio: "voice-note.mp4" },
 ];
 </script>
 <script src="site.js"></script>
@@ -66,15 +67,15 @@ $("rec").addEventListener("click", async () => {
     clearTimeout(timer); stream.getTracks().forEach(t => t.stop());
     clip = new Blob(parts, { type: recorder.mimeType });
     $("preview").src = URL.createObjectURL(clip); $("preview").hidden = false; $("discard").hidden = false;
-    $("rec").textContent = "Record again"; $("recstatus").textContent = "Listen before you send.";
+    $("rec").textContent = "🎙 Record again"; $("recstatus").textContent = "Listen before you send.";
   };
   recorder.start(); clip = null; $("preview").hidden = true; $("discard").hidden = true;
-  $("rec").textContent = "Stop recording"; $("recstatus").textContent = "Recording…";
+  $("rec").textContent = "⏹ Stop recording"; $("recstatus").textContent = "Recording…";
   timer = setTimeout(() => recorder.stop(), 180000);
 });
 $("discard").addEventListener("click", () => {
   clip = null; $("preview").hidden = true; $("discard").hidden = true;
-  $("rec").textContent = "Start recording"; $("recstatus").textContent = "Recording deleted.";
+  $("rec").textContent = "🎙 Start recording"; $("recstatus").textContent = "Recording deleted.";
 });
 f.addEventListener("submit", async ev => {
   ev.preventDefault();
