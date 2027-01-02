@@ -12,8 +12,8 @@
 <h2 class="center">Share your testimony</h2>
 <form name="testimony" method="POST" data-netlify="true" netlify-honeypot="website" enctype="multipart/form-data" id="testimony">
 <input type="hidden" name="form-name" value="testimony"><p hidden><label>Leave empty <input name="website"></label></p>
-<label for="n">Your name (optional)</label><input id="n" name="name" autocomplete="name">
-<label for="p">WhatsApp number (optional, never published)</label><input id="p" name="whatsapp" type="tel" autocomplete="tel" placeholder="+234 …">
+<label for="n">Your name</label><input id="n" name="name" autocomplete="name">
+<label for="p">WhatsApp number (optional, won't be published)</label><input id="p" name="whatsapp" type="tel" autocomplete="tel" placeholder="+234 …">
 <p class="lead center">Type it, say it, or both.</p>
 <label for="m">Write your testimony</label><textarea id="m" name="testimony" rows="6" maxlength="2000"></textarea>
 <div id="recorder" hidden><p><b>Record a voice note</b> (up to 3 minutes)</p>
@@ -66,15 +66,15 @@ $("rec").addEventListener("click", async () => {
     clearTimeout(timer); stream.getTracks().forEach(t => t.stop());
     clip = new Blob(parts, { type: recorder.mimeType });
     $("preview").src = URL.createObjectURL(clip); $("preview").hidden = false; $("discard").hidden = false;
-    $("rec").textContent = "🎙 Record again"; $("recstatus").textContent = "Listen before you send.";
+    $("rec").textContent = "Record again"; $("recstatus").textContent = "Listen before you send.";
   };
   recorder.start(); clip = null; $("preview").hidden = true; $("discard").hidden = true;
-  $("rec").textContent = "⏹ Stop recording"; $("recstatus").textContent = "Recording…";
+  $("rec").textContent = "Stop recording"; $("recstatus").textContent = "Recording…";
   timer = setTimeout(() => recorder.stop(), 180000);
 });
 $("discard").addEventListener("click", () => {
   clip = null; $("preview").hidden = true; $("discard").hidden = true;
-  $("rec").textContent = "🎙 Start recording"; $("recstatus").textContent = "Recording deleted.";
+  $("rec").textContent = "Start recording"; $("recstatus").textContent = "Recording deleted.";
 });
 f.addEventListener("submit", async ev => {
   ev.preventDefault();
