@@ -13,14 +13,14 @@
 <form name="testimony" method="POST" data-netlify="true" netlify-honeypot="website" enctype="multipart/form-data" id="testimony">
 <input type="hidden" name="form-name" value="testimony"><p hidden><label>Leave empty <input name="website"></label></p>
 <label for="n">Your name (optional)</label><input id="n" name="name" autocomplete="name">
-<label for="p">WhatsApp number (optional, never published)</label><input id="p" name="whatsapp" type="tel" autocomplete="tel" placeholder="+234 …">
+<label for="p">WhatsApp number (optional, won't be published)</label><input id="p" name="whatsapp" type="tel" autocomplete="tel" placeholder="+234 …">
 <p class="lead center">Type it, say it, or both.</p>
 <label for="m">Write your testimony</label><textarea id="m" name="testimony" rows="6" maxlength="2000"></textarea>
 <div id="recorder" hidden><p><b>Record a voice note</b> (up to 3 minutes)</p>
-<p class="actions"><button type="button" class="btn ghost" id="rec">🎙 Start recording</button><button type="button" class="btn ghost" id="discard" hidden>Delete recording</button></p>
+<p class="actions"><button type="button" class="btn ghost" id="rec">Start recording</button><button type="button" class="btn ghost" id="discard" hidden>Delete recording</button></p>
 <p id="recstatus" role="status"></p><audio id="preview" controls hidden style="width:100%"></audio></div>
 <label for="v">Or attach a voice note from your phone (under 7 MB)</label><input id="v" name="voice" type="file" accept="audio/*,.ogg,.opus">
-<label for="s">If we publish it</label><select id="s" name="name_sharing" required><option value="">Choose one</option><option>Show my first name</option><option>Keep me anonymous</option></select>
+<label for="s">If we publish it</label><select id="s" name="name_sharing" required><option value="">Choose one</option><option>Show my name</option><option>Keep me anonymous</option></select>
 <label class="check"><input type="checkbox" name="consent" required> I agree that the Society may review my testimony and publish my words or voice on this website and in its groups. I know that a voice can be recognised.</label>
 <button class="btn" type="submit">Send my testimony</button><p id="status" role="status"></p></form>
 <div id="done" class="center" hidden><h2>Thank you for sharing</h2><p>We have received your testimony. We will read it before it is published.</p></div>
@@ -32,7 +32,7 @@
 // For a voice note, upload the audio file to GitHub, then add:
 // { name: "Anonymous", audio: "testimony-1.mp4" },
 const TESTIMONIES = [
-  { title: "A Testimony of God's Goodness", name: "Shedrach Seth", audio: "voice-note.mp4" },
+  { title: "Our Lady, health of the sick, restored my health.", name: "Shadrach Seth", audio: "voice-note.mp4" },
 ];
 </script>
 <script src="site.js"></script>
@@ -48,7 +48,7 @@ TESTIMONIES.forEach(t => {
   p.textContent = t.text || ""; n.textContent = "— " + t.name; n.className = "note";
   q.style.marginTop = "1.2rem"; n.style.marginTop = "0";
   if (t.title) { const h = document.createElement("h3"); h.textContent = t.title; h.style.margin = "0"; q.append(h); }
-  if (t.audio) { const v = document.createElement("p"); v.textContent = "🎙 Voice testimony"; v.className = "note"; v.style.margin = "0"; q.append(v); }
+  if (t.audio) { const v = document.createElement("p"); v.textContent = "Voice testimony"; v.className = "note"; v.style.margin = "0"; q.append(v); }
   q.append(p);
   if (t.audio) { const a = document.createElement("audio"); a.controls = true; a.preload = "none"; a.src = t.audio; a.style.width = "100%"; q.append(a); }
   q.append(n); list.appendChild(q);
@@ -70,15 +70,15 @@ $("rec").addEventListener("click", async () => {
     clearTimeout(timer); stream.getTracks().forEach(t => t.stop());
     clip = new Blob(parts, { type: recorder.mimeType });
     $("preview").src = URL.createObjectURL(clip); $("preview").hidden = false; $("discard").hidden = false;
-    $("rec").textContent = "🎙 Record again"; $("recstatus").textContent = "Listen before you send.";
+    $("rec").textContent = "Record again"; $("recstatus").textContent = "Listen before you send.";
   };
   recorder.start(); clip = null; $("preview").hidden = true; $("discard").hidden = true;
-  $("rec").textContent = "⏹ Stop recording"; $("recstatus").textContent = "Recording…";
+  $("rec").textContent = "Stop recording"; $("recstatus").textContent = "Recording…";
   timer = setTimeout(() => recorder.stop(), 180000);
 });
 $("discard").addEventListener("click", () => {
   clip = null; $("preview").hidden = true; $("discard").hidden = true;
-  $("rec").textContent = "🎙 Start recording"; $("recstatus").textContent = "Recording deleted.";
+  $("rec").textContent = "Start recording"; $("recstatus").textContent = "Recording deleted.";
 });
 f.addEventListener("submit", async ev => {
   ev.preventDefault();
