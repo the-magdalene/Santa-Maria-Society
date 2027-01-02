@@ -10,13 +10,18 @@
 <section class="tint"><div class="wrap narrow"><p class="lead center">"The Almighty has done great things for me." Luke 1:49</p><div id="list"></div></div></section>
 <section><div class="wrap narrow">
 <h2 class="center">Share your testimony</h2>
-<form name="testimony" method="POST" data-netlify="true" netlify-honeypot="website" id="testimony">
+<form name="testimony" method="POST" data-netlify="true" netlify-honeypot="website" enctype="multipart/form-data" id="testimony">
 <input type="hidden" name="form-name" value="testimony"><p hidden><label>Leave empty <input name="website"></label></p>
 <label for="n">Your name (optional)</label><input id="n" name="name" autocomplete="name">
 <label for="p">WhatsApp number (optional, never published)</label><input id="p" name="whatsapp" type="tel" autocomplete="tel" placeholder="+234 …">
-<label for="m">Your testimony</label><textarea id="m" name="testimony" rows="7" maxlength="2000" required></textarea>
+<p class="lead center">Type it, say it, or both.</p>
+<label for="m">Write your testimony</label><textarea id="m" name="testimony" rows="6" maxlength="2000"></textarea>
+<div id="recorder" hidden><p><b>Record a voice note</b> (up to 3 minutes)</p>
+<p class="actions"><button type="button" class="btn ghost" id="rec">🎙 Start recording</button><button type="button" class="btn ghost" id="discard" hidden>Delete recording</button></p>
+<p id="recstatus" role="status"></p><audio id="preview" controls hidden style="width:100%"></audio></div>
+<label for="v">Or attach a voice note from your phone (under 7 MB)</label><input id="v" name="voice" type="file" accept="audio/*,.ogg,.opus">
 <label for="s">If we publish it</label><select id="s" name="name_sharing" required><option value="">Choose one</option><option>Show my first name</option><option>Keep me anonymous</option></select>
-<label class="check"><input type="checkbox" name="consent" required> I agree that the Society may review my testimony and publish it on this website and in its groups.</label>
+<label class="check"><input type="checkbox" name="consent" required> I agree that the Society may review my testimony and publish my words or voice on this website and in its groups. I know that a voice can be recognised.</label>
 <button class="btn" type="submit">Send my testimony</button><p id="status" role="status"></p></form>
 <div id="done" class="center" hidden><h2>Thank you for sharing</h2><p>We have received your testimony. We will read it before it is published.</p></div>
 </div></section></main>
@@ -24,6 +29,8 @@
 <script>
 // ADD APPROVED TESTIMONIES HERE, newest first. Example of one line:
 // { name: "First name or Anonymous", text: "Their testimony." },
+// For a voice note, upload the audio file to GitHub, then add:
+// { name: "Anonymous", audio: "testimony-1.mp4" },
 const TESTIMONIES = [
 ];
 </script>
@@ -37,16 +44,51 @@ if (!TESTIMONIES.length) {
 }
 TESTIMONIES.forEach(t => {
   const q = document.createElement("blockquote"), p = document.createElement("p"), n = document.createElement("p");
-  p.textContent = t.text; n.textContent = "— " + t.name; n.className = "note";
-  q.style.marginTop = "1.2rem"; n.style.marginTop = "0"; q.append(p, n); list.appendChild(q);
+  p.textContent = t.text || ""; n.textContent = "— " + t.name; n.className = "note";
+  q.style.marginTop = "1.2rem"; n.style.marginTop = "0"; q.append(p);
+  if (t.audio) { const a = document.createElement("audio"); a.controls = true; a.preload = "none"; a.src = t.audio; a.style.width = "100%"; q.append(a); }
+  q.append(n); list.appendChild(q);
 });
 const f = document.getElementById("testimony");
+const $ = id => document.getElementById(id);
+let recorder, clip = null, timer;
+if (navigator.mediaDevices && window.MediaRecorder) $("recorder").hidden = false;
+$("rec").addEventListener("click", async () => {
+  if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch { $("recstatus").textContent = "We could not use your microphone. Allow access, or attach a voice note below."; return; }
+  const type = ["audio/mp4", "audio/webm"].find(t => MediaRecorder.isTypeSupported(t));
+  const parts = [];
+  recorder = new MediaRecorder(stream, { audioBitsPerSecond: 32000, ...(type && { mimeType: type }) });
+  recorder.ondataavailable = e => parts.push(e.data);
+  recorder.onstop = () => {
+    clearTimeout(timer); stream.getTracks().forEach(t => t.stop());
+    clip = new Blob(parts, { type: recorder.mimeType });
+    $("preview").src = URL.createObjectURL(clip); $("preview").hidden = false; $("discard").hidden = false;
+    $("rec").textContent = "🎙 Record again"; $("recstatus").textContent = "Listen before you send.";
+  };
+  recorder.start(); clip = null; $("preview").hidden = true; $("discard").hidden = true;
+  $("rec").textContent = "⏹ Stop recording"; $("recstatus").textContent = "Recording…";
+  timer = setTimeout(() => recorder.stop(), 180000);
+});
+$("discard").addEventListener("click", () => {
+  clip = null; $("preview").hidden = true; $("discard").hidden = true;
+  $("rec").textContent = "🎙 Start recording"; $("recstatus").textContent = "Recording deleted.";
+});
 f.addEventListener("submit", async ev => {
   ev.preventDefault();
   const status = document.getElementById("status"), button = f.querySelector("button");
+  const file = $("v").files[0];
+  if (recorder && recorder.state === "recording") { status.textContent = "Please stop the recording first."; return; }
+  if (!$("m").value.trim() && !clip && !file) { status.textContent = "Please write or record your testimony."; return; }
+  if (clip && file) { status.textContent = "Please send one voice note: delete the recording or remove the attached file."; return; }
+  if (file && file.size > 7 * 1024 * 1024) { status.textContent = "That file is too large. Please choose one under 7 MB."; return; }
+  const data = new FormData(f);
+  if (clip) data.set("voice", clip, clip.type.includes("mp4") ? "voice-note.mp4" : "voice-note.webm");
   button.disabled = true; status.textContent = "Sending…";
   try {
-    const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(f)).toString() });
+    const res = await fetch("/", { method: "POST", body: data });
     if (!res.ok) throw new Error();
     f.hidden = true; document.getElementById("done").hidden = false;
   } catch {
